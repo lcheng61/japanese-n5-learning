@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>日本語 N5 Learning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:#f8f9fa;color:#1a1a2e;min-height:100vh}
+.jp{font-family:'Noto Sans JP',sans-serif}
+
+/* HEADER */
+header{background:linear-gradient(135deg,#c0392b,#8b0000);color:#fff;padding:0 16px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.header-top{max-width:1400px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:12px 0}
+.logo{display:flex;align-items:center;gap:10px}
+.logo h1{font-size:1.3rem;font-weight:700}
+.logo p{font-size:.75rem;opacity:.8;margin-top:2px}
+.stats{display:flex;gap:16px;font-size:.8rem}
+.stat{background:rgba(255,255,255,.15);padding:4px 10px;border-radius:12px}
+.stat strong{font-size:1rem}
+
+/* TABS */
+.tabs{max-width:1400px;margin:0 auto;display:flex;gap:4px;padding-bottom:0}
+.tab-btn{padding:10px 20px;background:rgba(255,255,255,.1);border:none;color:rgba(255,255,255,.8);cursor:pointer;border-radius:8px 8px 0 0;font-size:.9rem;font-weight:500;transition:all .2s}
+.tab-btn.active{background:#fff;color:#c0392b;font-weight:700}
+.tab-btn:hover:not(.active){background:rgba(255,255,255,.2)}
+
+/* MAIN */
+main{max-width:1400px;margin:0 auto;padding:20px 16px}
+
+/* VOCAB TAB */
+.filters{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px;align-items:center}
+.search-box{flex:1;min-width:200px;padding:8px 14px;border:2px solid #e0e0e0;border-radius:20px;font-size:.9rem;outline:none;transition:.2s}
+.search-box:focus{border-color:#c0392b}
+.filter-group{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.filter-label{font-size:.8rem;color:#666;font-weight:600}
+select{padding:7px 10px;border:2px solid #e0e0e0;border-radius:8px;font-size:.85rem;outline:none;cursor:pointer;background:#fff}
+select:focus{border-color:#c0392b}
+
+/* STATUS FILTER BUTTONS */
+.status-filters{display:flex;gap:6px}
+.status-btn{padding:6px 14px;border:2px solid;border-radius:16px;cursor:pointer;font-size:.8rem;font-weight:600;transition:.2s;background:#fff}
+.status-btn.all{border-color:#6c757d;color:#6c757d}
+.status-btn.all.active{background:#6c757d;color:#fff}
+.status-btn.comfortable{border-color:#27ae60;color:#27ae60}
+.status-btn.comfortable.active{background:#27ae60;color:#fff}
+.status-btn.practice{border-color:#e67e22;color:#e67e22}
+.status-btn.practice.active{background:#e67e22;color:#fff}
+.status-btn.unstudied{border-color:#95a5a6;color:#95a5a6}
+.status-btn.unstudied.active{background:#95a5a6;color:#fff}
+
+/* TAG FILTER */
+.tag-cloud{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;padding:12px;background:#fff;border-radius:10px;border:1px solid #e9ecef}
+.tag-cloud-label{font-size:.75rem;font-weight:700;color:#666;width:100%;margin-bottom:4px}
+.tag-pill{padding:3px 10px;border-radius:12px;border:1px solid #d0d0d0;cursor:pointer;font-size:.75rem;background:#f8f9fa;color:#555;transition:.2s}
+.tag-pill.active{background:#c0392b;color:#fff;border-color:#c0392b}
+.tag-pill:hover:not(.active){background:#e9ecef}
+
+/* RESULTS COUNT */
+.results-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:.85rem;color:#666}
+.clear-filters{color:#c0392b;cursor:pointer;font-size:.8rem;text-decoration:underline}
+
+/* WORD GRID */
+.word-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.word-card{background:#fff;border-radius:12px;padding:14px;border:2px solid #e9ecef;transition:all .2s;cursor:default}
+.word-card:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.word-card.comfortable{border-color:#a8d5b5;background:#f0fdf4}
+.word-card.practice{border-color:#fbd5a8;background:#fffbf5}
+.word-card-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.word-japanese{font-size:1.4rem;font-weight:700;color:#1a1a2e}
+.word-reading{font-size:.8rem;color:#666;margin-top:2px}
+.status-badge{padding:2px 8px;border-radius:10px;font-size:.7rem;font-weight:700;white-space:nowrap}
+.badge-comfortable{background:#d4edda;color:#155724}
+.badge-practice{background:#fde8d0;color:#8a4000}
+.badge-unstudied{background:#e9ecef;color:#666}
+.word-meanings{margin-bottom:10px}
+.word-meanings .english{font-size:.9rem;color:#2c3e50;font-weight:500;margin-bottom:2px}
+.word-meanings .chinese{font-size:.85rem;color:#666}
+.word-meanings .romaji{font-size:.8rem;color:#888;font-style:italic}
+.word-tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px}
+.mini-tag{padding:1px 7px;border-radius:8px;font-size:.68rem;background:#e9ecef;color:#555}
+.word-actions{display:flex;gap:6px}
+.btn-comfortable{flex:1;padding:6px;border:none;background:#27ae60;color:#fff;border-radius:8px;cursor:pointer;font-size:.78rem;font-weight:600;transition:.2s}
+.btn-practice{flex:1;padding:6px;border:none;background:#e67e22;color:#fff;border-radius:8px;cursor:pointer;font-size:.78rem;font-weight:600;transition:.2s}
+.btn-comfortable:hover{background:#219a52}
+.btn-practice:hover{background:#d35400}
+.btn-reset{padding:6px 10px;border:1px solid #ccc;background:#fff;color:#666;border-radius:8px;cursor:pointer;font-size:.78rem;transition:.2s}
+.btn-reset:hover{background:#f0f0f0}
+
+/* PAGINATION */
+.pagination{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:24px;flex-wrap:wrap}
+.page-btn{padding:8px 14px;border:2px solid #e0e0e0;border-radius:8px;cursor:pointer;font-size:.85rem;background:#fff;transition:.2s}
+.page-btn.active{background:#c0392b;border-color:#c0392b;color:#fff;font-weight:700}
+.page-btn:hover:not(.active):not(:disabled){background:#f0f0f0}
+.page-btn:disabled{opacity:.4;cursor:not-allowed}
+.page-info{font-size:.85rem;color:#666}
+
+/* STUDY TAB */
+.study-controls{display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap;align-items:center}
+.study-controls select{padding:8px 12px}
+.study-mode-label{font-weight:600;color:#444}
+.flashcard-container{max-width:600px;margin:0 auto}
+.flashcard-wrap{perspective:1000px;height:280px;cursor:pointer;margin-bottom:20px}
+.flashcard{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .6s}
+.flashcard.flipped{transform:rotateY(180deg)}
+.card-face{position:absolute;width:100%;height:100%;backface-visibility:hidden;border-radius:16px;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:30px;text-align:center}
+.card-front{background:linear-gradient(135deg,#2c3e50,#1a1a2e);color:#fff;border:3px solid #c0392b}
+.card-back{background:#fff;border:3px solid #27ae60;transform:rotateY(180deg)}
+.card-word{font-size:3rem;font-weight:700;margin-bottom:8px}
+.card-reading{font-size:1.1rem;opacity:.7;margin-bottom:4px}
+.card-romaji{font-size:.9rem;opacity:.5}
+.card-hint{font-size:.75rem;opacity:.5;margin-top:16px}
+.card-back .card-english{font-size:1.4rem;font-weight:700;color:#2c3e50;margin-bottom:8px}
+.card-back .card-chinese{font-size:1.1rem;color:#666;margin-bottom:8px}
+.card-back .card-cat{font-size:.8rem;color:#888}
+.study-nav{display:flex;justify-content:center;gap:12px;margin-bottom:16px}
+.study-btn{padding:10px 24px;border:none;border-radius:10px;cursor:pointer;font-size:.9rem;font-weight:600;transition:.2s}
+.btn-prev{background:#e9ecef;color:#333}
+.btn-prev:hover{background:#d0d0d0}
+.btn-next{background:#2c3e50;color:#fff}
+.btn-next:hover{background:#1a252f}
+.study-actions{display:flex;gap:10px;justify-content:center;margin-bottom:12px}
+.study-comfortable{padding:10px 28px;background:#27ae60;color:#fff;border:none;border-radius:10px;cursor:pointer;font-size:.9rem;font-weight:600}
+.study-practice{padding:10px 28px;background:#e67e22;color:#fff;border:none;border-radius:10px;cursor:pointer;font-size:.9rem;font-weight:600}
+.study-progress{text-align:center;color:#666;font-size:.85rem}
+.progress-bar{height:6px;background:#e9ecef;border-radius:3px;margin-bottom:6px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,#c0392b,#e74c3c);transition:width .3s}
+.no-words{text-align:center;padding:60px 20px;color:#888}
+.no-words h3{font-size:1.1rem;margin-bottom:8px}
+
+/* EXAM TAB */
+.exam-setup{max-width:500px;margin:0 auto;background:#fff;border-radius:16px;padding:30px;box-shadow:0 2px 12px rgba(0,0,0,.08)}
+.exam-setup h2{font-size:1.3rem;font-weight:700;margin-bottom:20px;color:#1a1a2e;text-align:center}
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-weight:600;font-size:.85rem;color:#444;margin-bottom:6px}
+.form-group select,.form-group input{width:100%;padding:10px 14px;border:2px solid #e0e0e0;border-radius:8px;font-size:.9rem;outline:none;transition:.2s}
+.form-group select:focus,.form-group input:focus{border-color:#c0392b}
+.btn-start-exam{width:100%;padding:14px;background:linear-gradient(135deg,#c0392b,#8b0000);color:#fff;border:none;border-radius:10px;font-size:1rem;font-weight:700;cursor:pointer;margin-top:8px;transition:.2s}
+.btn-start-exam:hover{opacity:.9}
+.exam-screen{max-width:600px;margin:0 auto}
+.exam-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.exam-counter{font-weight:600;color:#444}
+.exam-timer{padding:4px 12px;background:#fff3cd;border-radius:12px;font-weight:700;color:#856404}
+.exam-progress{margin-bottom:20px}
+.question-card{background:#fff;border-radius:16px;padding:28px;box-shadow:0 2px 12px rgba(0,0,0,.08);margin-bottom:20px;text-align:center}
+.question-label{font-size:.8rem;color:#888;margin-bottom:12px;text-transform:uppercase;letter-spacing:.5px}
+.question-text{font-size:2rem;font-weight:700;margin-bottom:8px;color:#1a1a2e}
+.question-text.jp{font-family:'Noto Sans JP',sans-serif}
+.question-sub{font-size:.9rem;color:#888}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+.choice-btn{padding:14px;background:#fff;border:2px solid #e0e0e0;border-radius:10px;cursor:pointer;font-size:.9rem;font-weight:500;transition:.2s;text-align:left}
+.choice-btn .choice-jp{font-family:'Noto Sans JP',sans-serif;font-size:1rem;display:block;margin-bottom:3px}
+.choice-btn:hover:not(:disabled){border-color:#c0392b;background:#fff5f5}
+.choice-btn.correct{border-color:#27ae60;background:#f0fdf4;color:#155724}
+.choice-btn.wrong{border-color:#e74c3c;background:#fff5f5;color:#721c24}
+.choice-btn:disabled{cursor:default}
+.btn-next-q{width:100%;padding:12px;background:#2c3e50;color:#fff;border:none;border-radius:10px;cursor:pointer;font-size:.95rem;font-weight:600;transition:.2s}
+.btn-next-q:hover{background:#1a252f}
+
+/* RESULTS */
+.results-screen{max-width:600px;margin:0 auto;text-align:center}
+.score-circle{width:140px;height:140px;border-radius:50%;margin:0 auto 20px;display:flex;flex-direction:column;justify-content:center;align-items:center;border:6px solid;font-weight:700}
+.score-pct{font-size:2.2rem}
+.score-label{font-size:.8rem}
+.score-excellent{border-color:#27ae60;color:#27ae60;background:#f0fdf4}
+.score-good{border-color:#f39c12;color:#f39c12;background:#fffbf0}
+.score-poor{border-color:#e74c3c;color:#e74c3c;background:#fff5f5}
+.results-title{font-size:1.4rem;font-weight:700;margin-bottom:8px}
+.results-sub{color:#666;margin-bottom:24px}
+.results-review{background:#fff;border-radius:12px;padding:20px;text-align:left;margin-bottom:20px;max-height:300px;overflow-y:auto}
+.results-review h3{font-size:.95rem;font-weight:700;margin-bottom:12px;color:#444}
+.review-item{padding:8px;border-radius:8px;margin-bottom:6px;font-size:.85rem}
+.review-correct{background:#f0fdf4;border-left:3px solid #27ae60}
+.review-wrong{background:#fff5f5;border-left:3px solid #e74c3c}
+.review-word{font-weight:700;font-family:'Noto Sans JP',sans-serif;font-size:.95rem}
+.review-answer{color:#666;margin-top:2px}
+.results-btns{display:flex;gap:10px;justify-content:center}
+.btn-retake{padding:12px 28px;background:#2c3e50;color:#fff;border:none;border-radius:10px;cursor:pointer;font-size:.9rem;font-weight:600}
+.btn-retake:hover{background:#1a252f}
+.btn-new-exam{padding:12px 28px;background:#c0392b;color:#fff;border:none;border-radius:10px;cursor:pointer;font-size:.9rem;font-weight:600}
+.btn-new-exam:hover{background:#a93226}
+
+/* HISTORY TAB */
+.history-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:24px}
+.stat-card{background:#fff;border-radius:12px;padding:16px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.stat-card .value{font-size:1.8rem;font-weight:700;color:#c0392b}
+.stat-card .label{font-size:.8rem;color:#666;margin-top:4px}
+.history-chart{background:#fff;border-radius:12px;padding:20px;margin-bottom:20px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.history-chart h3{font-size:.95rem;font-weight:700;margin-bottom:16px;color:#444}
+.chart-bars{display:flex;align-items:flex-end;gap:4px;height:100px;overflow-x:auto;padding-bottom:4px}
+.chart-bar-wrap{display:flex;flex-direction:column;align-items:center;min-width:28px}
+.chart-bar{width:20px;background:linear-gradient(to top,#c0392b,#e74c3c);border-radius:3px 3px 0 0;transition:.3s;min-height:2px}
+.chart-bar-pct{font-size:.6rem;color:#888;margin-top:3px}
+.history-table{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.history-table h3{font-size:.95rem;font-weight:700;padding:16px 20px;border-bottom:1px solid #f0f0f0;color:#444}
+table{width:100%;border-collapse:collapse}
+th{background:#f8f9fa;padding:10px 16px;font-size:.8rem;font-weight:700;color:#666;text-align:left;text-transform:uppercase;letter-spacing:.5px}
+td{padding:10px 16px;font-size:.85rem;border-bottom:1px solid #f8f9fa}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#fafafa}
+.score-cell{font-weight:700}
+.score-high{color:#27ae60}
+.score-mid{color:#f39c12}
+.score-low{color:#e74c3c}
+.empty-history{text-align:center;padding:40px;color:#999;font-size:.9rem}
+
+/* UTILITY */
+.hidden{display:none!important}
+.tab-content{animation:fadeIn .2s}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:600px){
+  .word-grid{grid-template-columns:1fr}
+  .choices{grid-template-columns:1fr}
+  .header-top{flex-direction:column;gap:8px;align-items:flex-start}
+  .stats{flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="logo">
+      <div>
+        <h1>🇯🇵 日本語 N5 Learning</h1>
+        <p>JLPT N5 Vocabulary — 800 Words</p>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat">📚 Total <strong id="stat-total">800</strong></div>
+      <div class="stat">✅ Comfortable <strong id="stat-comfortable">0</strong></div>
+      <div class="stat">📖 Practicing <strong id="stat-practice">0</strong></div>
+      <div class="stat">⬜ Unstudied <strong id="stat-unstudied">800</strong></div>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('vocab')">📖 Vocabulary</button>
+    <button class="tab-btn" onclick="showTab('study')">🎴 Study</button>
+    <button class="tab-btn" onclick="showTab('exam')">✏️ Exam</button>
+    <button class="tab-btn" onclick="showTab('history')">📊 History</button>
+  </div>
+</header>
+
+<main>
+  <!-- VOCABULARY TAB -->
+  <div id="tab-vocab" class="tab-content">
+    <div class="filters">
+      <input type="text" class="search-box" id="search" placeholder="Search Japanese, romaji, English, Chinese..." oninput="applyFilters()">
+      <div class="filter-group">
+        <span class="filter-label">Category:</span>
+        <select id="filter-cat" onchange="applyFilters()">
+          <option value="">All Categories</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <span class="filter-label">Status:</span>
+        <div class="status-filters">
+          <button class="status-btn all active" onclick="setStatusFilter('all',this)">All</button>
+          <button class="status-btn comfortable" onclick="setStatusFilter('comfortable',this)">✅ Comfortable</button>
+          <button class="status-btn practice" onclick="setStatusFilter('practice',this)">📖 Practicing</button>
+          <button class="status-btn unstudied" onclick="setStatusFilter('unstudied',this)">⬜ Unstudied</button>
+        </div>
+      </div>
+    </div>
+    <div class="tag-cloud" id="tag-cloud">
+      <div class="tag-cloud-label">Filter by Label (click multiple to combine):</div>
+    </div>
+    <div class="results-bar">
+      <span id="results-count"></span>
+      <span class="clear-filters" onclick="clearFilters()">Clear all filters</span>
+    </div>
+    <div class="word-grid" id="word-grid"></div>
+    <div class="pagination" id="pagination"></div>
+  </div>
+
+  <!-- STUDY TAB -->
+  <div id="tab-study" class="tab-content hidden">
+    <div class="study-controls">
+      <span class="study-mode-label">Study pool:</span>
+      <select id="study-pool" onchange="initStudy()">
+        <option value="all">All words (800)</option>
+        <option value="practice">Need Practice only</option>
+        <option value="unstudied">Unstudied only</option>
+        <option value="comfortable">Comfortable (review)</option>
+      </select>
+      <select id="study-cat" onchange="initStudy()">
+        <option value="">All Categories</option>
+      </select>
+      <select id="study-tag" onchange="initStudy()">
+        <option value="">All Labels</option>
+      </select>
+      <button onclick="shuffleStudy()" style="padding:8px 16px;background:#2c3e50;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:.85rem;font-weight:600">🔀 Shuffle</button>
+    </div>
+    <div id="study-area"></div>
+  </div>
+
+  <!-- EXAM TAB -->
+  <div id="tab-exam" class="tab-content hidden">
+    <div id="exam-setup-screen">
+      <div class="exam-setup">
+        <h2>✏️ Mock Exam</h2>
+        <div class="form-group">
+          <label>Exam type</label>
+          <select id="exam-type">
+            <option value="jp-en">Japanese → English</option>
+            <option value="en-jp">English → Japanese</option>
+            <option value="jp-romaji">Japanese → Romaji</option>
+            <option value="reading-en">Reading → English</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Number of questions</label>
+          <select id="exam-count">
+            <option value="10">10 questions</option>
+            <option value="20" selected>20 questions</option>
+            <option value="30">30 questions</option>
+            <option value="50">50 questions</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Word pool</label>
+          <select id="exam-pool">
+            <option value="all">All words</option>
+            <option value="practice">Need Practice only</option>
+            <option value="unstudied">Unstudied only</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Category (optional)</label>
+          <select id="exam-cat"><option value="">All Categories</option></select>
+        </div>
+        <button class="btn-start-exam" onclick="startExam()">Start Exam →</button>
+      </div>
+    </div>
+    <div id="exam-question-screen" class="hidden exam-screen"></div>
+    <div id="exam-results-screen" class="hidden results-screen"></div>
+  </div>
+
+  <!-- HISTORY TAB -->
+  <div id="tab-history" class="tab-content hidden">
+    <div class="history-stats">
+      <div class="stat-card"><div class="value" id="h-total-exams">0</div><div class="label">Total Exams</div></div>
+      <div class="stat-card"><div class="value" id="h-best">—</div><div class="label">Best Score</div></div>
+      <div class="stat-card"><div class="value" id="h-avg">—</div><div class="label">Average Score</div></div>
+      <div class="stat-card"><div class="value" id="h-last">—</div><div class="label">Last Score</div></div>
+    </div>
+    <div class="history-chart">
+      <h3>Score History</h3>
+      <div class="chart-bars" id="history-chart"></div>
+    </div>
+    <div class="history-table">
+      <h3>All Exams</h3>
+      <div id="history-table-body"></div>
+    </div>
+  </div>
+</main>
+
+<script src="data.js"></script>
+<script>
+// ─── STATE ───────────────────────────────────────────────────────────
+const WORDS_PER_PAGE = 24;
+let wordStatus = JSON.parse(localStorage.getItem('jp-status') || '{}');
+let examHistory = JSON.parse(localStorage.getItem('jp-history') || '[]');
+let currentPage = 1;
+let filteredWords = [...VOCABULARY];
+let activeStatusFilter = 'all';
+let activeTags = new Set();
+let studyWords = [];
+let studyIdx = 0;
+let examQuestions = [];
+let examIdx = 0;
+let examAnswers = [];
+let lastExamSetup = null;
+
+// ─── SAVE ─────────────────────────────────────────────────────────────
+function save() {
+  localStorage.setItem('jp-status', JSON.stringify(wordStatus));
+  updateHeaderStats();
+}
+
+function saveHistory() {
+  localStorage.setItem('jp-history', JSON.stringify(examHistory));
+}
+
+// ─── STATUS ──────────────────────────────────────────────────────────
+function setStatus(id, status) {
+  if (wordStatus[id] === status) {
+    delete wordStatus[id];
+  } else {
+    wordStatus[id] = status;
+  }
+  save();
+  renderGrid();
+}
+
+function getStatus(id) {
+  return wordStatus[id] || 'unstudied';
+}
+
+function updateHeaderStats() {
+  const comfortable = Object.values(wordStatus).filter(s => s === 'comfortable').length;
+  const practice = Object.values(wordStatus).filter(s => s === 'practice').length;
+  document.getElementById('stat-total').textContent = VOCABULARY.length;
+  document.getElementById('stat-comfortable').textContent = comfortable;
+  document.getElementById('stat-practice').textContent = practice;
+  document.getElementById('stat-unstudied').textContent = VOCABULARY.length - comfortable - practice;
+}
+
+// ─── VOCAB TAB ───────────────────────────────────────────────────────
+function initVocab() {
+  // populate category dropdown
+  const catSel = document.getElementById('filter-cat');
+  CATEGORIES.forEach(c => {
+    const o = document.createElement('option');
+    o.value = c; o.textContent = c;
+    catSel.appendChild(o);
+  });
+  // populate study/exam category dropdowns
+  ['study-cat','exam-cat'].forEach(id => {
+    const sel = document.getElementById(id);
+    CATEGORIES.forEach(c => {
+      const o = document.createElement('option');
+      o.value = c; o.textContent = c;
+      sel.appendChild(o);
+    });
+  });
+  // tag cloud
+  const cloud = document.getElementById('tag-cloud');
+  ALL_TAGS.forEach(tag => {
+    const btn = document.createElement('button');
+    btn.className = 'tag-pill';
+    btn.textContent = tag;
+    btn.dataset.tag = tag;
+    btn.onclick = () => toggleTag(tag, btn);
+    cloud.appendChild(btn);
+  });
+  // study tag dropdown
+  const studyTag = document.getElementById('study-tag');
+  ALL_TAGS.forEach(t => {
+    const o = document.createElement('option');
+    o.value = t; o.textContent = t;
+    studyTag.appendChild(o);
+  });
+  applyFilters();
+  updateHeaderStats();
+}
+
+function toggleTag(tag, btn) {
+  if (activeTags.has(tag)) {
+    activeTags.delete(tag);
+    btn.classList.remove('active');
+  } else {
+    activeTags.add(tag);
+    btn.classList.add('active');
+  }
+  currentPage = 1;
+  applyFilters();
+}
+
+function setStatusFilter(status, btn) {
+  document.querySelectorAll('.status-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  activeStatusFilter = status;
+  currentPage = 1;
+  applyFilters();
+}
+
+function applyFilters() {
+  const q = document.getElementById('search').value.toLowerCase();
+  const cat = document.getElementById('filter-cat').value;
+  filteredWords = VOCABULARY.filter(w => {
+    if (cat && w.category !== cat) return false;
+    if (activeTags.size > 0 && !([...activeTags].every(t => w.tags.includes(t)))) return false;
+    if (activeStatusFilter !== 'all' && getStatus(w.id) !== activeStatusFilter) return false;
+    if (q) {
+      return w.word.includes(q) || w.reading.includes(q) ||
+             w.romaji.toLowerCase().includes(q) ||
+             w.english.toLowerCase().includes(q) ||
+             w.chinese.includes(q);
+    }
+    return true;
+  });
+  document.getElementById('results-count').textContent =
+    `Showing ${filteredWords.length} of ${VOCABULARY.length} words`;
+  currentPage = 1;
+  renderGrid();
+}
+
+function clearFilters() {
+  document.getElementById('search').value = '';
+  document.getElementById('filter-cat').value = '';
+  activeTags.clear();
+  document.querySelectorAll('.tag-pill').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.status-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector('.status-btn.all').classList.add('active');
+  activeStatusFilter = 'all';
+  currentPage = 1;
+  applyFilters();
+}
+
+function renderGrid() {
+  const grid = document.getElementById('word-grid');
+  const start = (currentPage - 1) * WORDS_PER_PAGE;
+  const page = filteredWords.slice(start, start + WORDS_PER_PAGE);
+  grid.innerHTML = '';
+  if (page.length === 0) {
+    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:#999">No words match your filters.</div>';
+  }
+  page.forEach(w => {
+    const status = getStatus(w.id);
+    const div = document.createElement('div');
+    div.className = `word-card ${status !== 'unstudied' ? status : ''}`;
+    const badgeMap = {comfortable:'badge-comfortable',practice:'badge-practice',unstudied:'badge-unstudied'};
+    const badgeText = {comfortable:'✅ Comfortable',practice:'📖 Practicing',unstudied:'⬜ Unstudied'};
+    div.innerHTML = `
+      <div class="word-card-header">
+        <div>
+          <div class="word-japanese jp">${w.word}</div>
+          <div class="word-reading">${w.reading !== w.word ? w.reading : ''}</div>
+        </div>
+        <span class="status-badge ${badgeMap[status]}">${badgeText[status]}</span>
+      </div>
+      <div class="word-meanings">
+        <div class="romaji">${w.romaji}</div>
+        <div class="english">${w.english}</div>
+        <div class="chinese">${w.chinese}</div>
+      </div>
+      <div class="word-tags">${w.tags.map(t=>`<span class="mini-tag">${t}</span>`).join('')}</div>
+      <div class="word-actions">
+        <button class="btn-comfortable" onclick="setStatus(${w.id},'comfortable')">✅ Comfortable</button>
+        <button class="btn-practice" onclick="setStatus(${w.id},'practice')">📖 Practicing</button>
+        <button class="btn-reset" onclick="setStatus(${w.id},'unstudied')" title="Reset">↺</button>
+      </div>`;
+    grid.appendChild(div);
+  });
+  renderPagination();
+}
+
+function renderPagination() {
+  const total = Math.ceil(filteredWords.length / WORDS_PER_PAGE);
+  const pg = document.getElementById('pagination');
+  pg.innerHTML = '';
+  if (total <= 1) return;
+  const addBtn = (label, page, disabled) => {
+    const btn = document.createElement('button');
+    btn.className = 'page-btn' + (page === currentPage ? ' active' : '');
+    btn.textContent = label;
+    btn.disabled = disabled;
+    btn.onclick = () => { currentPage = page; renderGrid(); window.scrollTo(0,0); };
+    pg.appendChild(btn);
+  };
+  addBtn('«', 1, currentPage === 1);
+  addBtn('‹', currentPage - 1, currentPage === 1);
+  const range = [];
+  for (let i = Math.max(1, currentPage - 2); i <= Math.min(total, currentPage + 2); i++) range.push(i);
+  if (range[0] > 1) { const sp = document.createElement('span'); sp.className='page-info'; sp.textContent='…'; pg.appendChild(sp); }
+  range.forEach(p => addBtn(p, p, false));
+  if (range[range.length-1] < total) { const sp = document.createElement('span'); sp.className='page-info'; sp.textContent='…'; pg.appendChild(sp); }
+  addBtn('›', currentPage + 1, currentPage === total);
+  addBtn('»', total, currentPage === total);
+  const info = document.createElement('span');
+  info.className = 'page-info';
+  info.textContent = `Page ${currentPage} of ${total}`;
+  pg.appendChild(info);
+}
+
+// ─── STUDY TAB ───────────────────────────────────────────────────────
+function getStudyPool() {
+  const pool = document.getElementById('study-pool').value;
+  const cat = document.getElementById('study-cat').value;
+  const tag = document.getElementById('study-tag').value;
+  return VOCABULARY.filter(w => {
+    const s = getStatus(w.id);
+    if (pool === 'practice' && s !== 'practice') return false;
+    if (pool === 'unstudied' && s !== 'unstudied') return false;
+    if (pool === 'comfortable' && s !== 'comfortable') return false;
+    if (cat && w.category !== cat) return false;
+    if (tag && !w.tags.includes(tag)) return false;
+    return true;
+  });
+}
+
+function initStudy() {
+  studyWords = getStudyPool();
+  studyIdx = 0;
+  renderStudy();
+}
+
+function shuffleStudy() {
+  studyWords = getStudyPool();
+  for (let i = studyWords.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [studyWords[i], studyWords[j]] = [studyWords[j], studyWords[i]];
+  }
+  studyIdx = 0;
+  renderStudy();
+}
+
+function renderStudy() {
+  const area = document.getElementById('study-area');
+  if (studyWords.length === 0) {
+    area.innerHTML = `<div class="no-words"><h3>No words in this pool</h3><p>Try a different filter or add words to your practice list first.</p></div>`;
+    return;
+  }
+  const w = studyWords[studyIdx];
+  const pct = Math.round((studyIdx + 1) / studyWords.length * 100);
+  const status = getStatus(w.id);
+  area.innerHTML = `
+    <div class="flashcard-container">
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <div class="study-progress">${studyIdx + 1} / ${studyWords.length} · ${w.category}</div>
+      <br>
+      <div class="flashcard-wrap" onclick="flipCard(this)">
+        <div class="flashcard" id="flashcard">
+          <div class="card-face card-front">
+            <div class="card-word jp">${w.word}</div>
+            <div class="card-reading jp">${w.reading !== w.word ? w.reading : ''}</div>
+            <div class="card-hint">Click to reveal meaning</div>
+          </div>
+          <div class="card-face card-back">
+            <div class="card-romaji" style="color:#888;margin-bottom:4px">${w.romaji}</div>
+            <div class="card-english">${w.english}</div>
+            <div class="card-chinese" style="color:#888">${w.chinese}</div>
+            <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:4px;justify-content:center">${w.tags.map(t=>`<span class="mini-tag">${t}</span>`).join('')}</div>
+          </div>
+        </div>
+      </div>
+      <div class="study-actions">
+        <button class="study-comfortable" onclick="setStatus(${w.id},'comfortable');nextStudy()">✅ Comfortable</button>
+        <button class="study-practice" onclick="setStatus(${w.id},'practice');nextStudy()">📖 Still Practicing</button>
+      </div>
+      <div class="study-nav">
+        <button class="study-btn btn-prev" onclick="prevStudy()">← Previous</button>
+        <button class="study-btn btn-next" onclick="nextStudy()">Next →</button>
+      </div>
+    </div>`;
+}
+
+function flipCard(wrap) {
+  document.getElementById('flashcard').classList.toggle('flipped');
+}
+
+function nextStudy() {
+  if (studyIdx < studyWords.length - 1) { studyIdx++; renderStudy(); }
+  else {
+    document.getElementById('study-area').innerHTML = `<div class="no-words"><h3>🎉 You've reviewed all ${studyWords.length} words!</h3><p><button onclick="shuffleStudy()" style="margin-top:12px;padding:10px 24px;background:#c0392b;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:.9rem;font-weight:600">Start Over (Shuffled)</button></p></div>`;
+  }
+}
+
+function prevStudy() {
+  if (studyIdx > 0) { studyIdx--; renderStudy(); }
+}
+
+// ─── EXAM TAB ────────────────────────────────────────────────────────
+function getExamPool() {
+  const pool = document.getElementById('exam-pool').value;
+  const cat = document.getElementById('exam-cat').value;
+  return VOCABULARY.filter(w => {
+    const s = getStatus(w.id);
+    if (pool === 'practice' && s !== 'practice') return false;
+    if (pool === 'unstudied' && s !== 'unstudied') return false;
+    if (cat && w.category !== cat) return false;
+    return true;
+  });
+}
+
+function startExam(reuse) {
+  const pool = reuse ? lastExamSetup.pool : getExamPool();
+  const type = reuse ? lastExamSetup.type : document.getElementById('exam-type').value;
+  const count = reuse ? lastExamSetup.count : parseInt(document.getElementById('exam-count').value);
+  if (pool.length < 4) {
+    alert('Not enough words in pool (need at least 4). Please change filters.'); return;
+  }
+  lastExamSetup = { pool, type, count };
+  // shuffle pool and pick questions
+  const shuffled = [...pool].sort(() => Math.random() - .5);
+  examQuestions = shuffled.slice(0, Math.min(count, shuffled.length)).map(w => {
+    // pick 3 wrong answers from entire vocabulary (different word)
+    const wrong = VOCABULARY.filter(x => x.id !== w.id).sort(() => Math.random() - .5).slice(0, 3);
+    const choices = [...wrong, w].sort(() => Math.random() - .5);
+    return { word: w, choices, type };
+  });
+  examIdx = 0;
+  examAnswers = [];
+  document.getElementById('exam-setup-screen').classList.add('hidden');
+  document.getElementById('exam-results-screen').classList.add('hidden');
+  document.getElementById('exam-question-screen').classList.remove('hidden');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = examQuestions[examIdx];
+  const w = q.word;
+  const pct = Math.round((examIdx) / examQuestions.length * 100);
+  let questionHTML = '', choiceLabel = '';
+  if (q.type === 'jp-en') {
+    questionHTML = `<div class="question-text jp">${w.word}</div><div class="question-sub">${w.reading}</div>`;
+    choiceLabel = 'Choose the English meaning:';
+  } else if (q.type === 'en-jp') {
+    questionHTML = `<div class="question-text">${w.english}</div>`;
+    choiceLabel = 'Choose the Japanese word:';
+  } else if (q.type === 'jp-romaji') {
+    questionHTML = `<div class="question-text jp">${w.word}</div><div class="question-sub">${w.reading}</div>`;
+    choiceLabel = 'Choose the correct romaji:';
+  } else {
+    questionHTML = `<div class="question-text jp">${w.reading}</div>`;
+    choiceLabel = 'Choose the English meaning:';
+  }
+  const getChoiceText = (c) => {
+    if (q.type === 'jp-en' || q.type === 'reading-en') return c.english;
+    if (q.type === 'en-jp') return `<span class="choice-jp">${c.word}</span>${c.reading !== c.word ? c.reading : ''}`;
+    if (q.type === 'jp-romaji') return c.romaji;
+    return c.english;
+  };
+  const screen = document.getElementById('exam-question-screen');
+  screen.innerHTML = `
+    <div class="exam-header">
+      <span class="exam-counter">Question ${examIdx + 1} of ${examQuestions.length}</span>
+    </div>
+    <div class="exam-progress">
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+    </div>
+    <div class="question-card">
+      <div class="question-label">${choiceLabel}</div>
+      ${questionHTML}
+    </div>
+    <div class="choices" id="choices">
+      ${q.choices.map((c,i) => `
+        <button class="choice-btn" onclick="selectAnswer(${c.id},${w.id},this)" data-id="${c.id}">
+          ${getChoiceText(c)}
+        </button>`).join('')}
+    </div>
+    <button class="btn-next-q hidden" id="btn-next-q" onclick="nextQuestion()">
+      ${examIdx === examQuestions.length - 1 ? 'See Results →' : 'Next Question →'}
+    </button>`;
+}
+
+function selectAnswer(choiceId, correctId, btn) {
+  document.querySelectorAll('.choice-btn').forEach(b => b.disabled = true);
+  const isCorrect = choiceId === correctId;
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+  if (!isCorrect) {
+    document.querySelector(`.choice-btn[data-id="${correctId}"]`).classList.add('correct');
+  }
+  examAnswers.push({ questionIdx: examIdx, correct: isCorrect, wordId: correctId });
+  document.getElementById('btn-next-q').classList.remove('hidden');
+}
+
+function nextQuestion() {
+  examIdx++;
+  if (examIdx >= examQuestions.length) showResults();
+  else renderQuestion();
+}
+
+function showResults() {
+  const correct = examAnswers.filter(a => a.correct).length;
+  const pct = Math.round(correct / examQuestions.length * 100);
+  document.getElementById('exam-question-screen').classList.add('hidden');
+  const res = document.getElementById('exam-results-screen');
+  res.classList.remove('hidden');
+  const scoreClass = pct >= 80 ? 'score-excellent' : pct >= 60 ? 'score-good' : 'score-poor';
+  const emoji = pct >= 80 ? '🎉' : pct >= 60 ? '👍' : '📚';
+  // build review list
+  const reviewHTML = examAnswers.map(a => {
+    const w = VOCABULARY.find(x => x.id === a.wordId);
+    return `<div class="review-item ${a.correct ? 'review-correct' : 'review-wrong'}">
+      <span class="review-word">${w.word}</span> ${w.reading !== w.word ? '('+w.reading+')' : ''}
+      <div class="review-answer">${a.correct ? '✅' : '❌'} ${w.english} · ${w.chinese}</div>
+    </div>`;
+  }).join('');
+  res.innerHTML = `
+    <div class="score-circle ${scoreClass}">
+      <div class="score-pct">${pct}%</div>
+      <div class="score-label">${correct}/${examQuestions.length}</div>
+    </div>
+    <div class="results-title">${emoji} ${pct >= 80 ? 'Excellent!' : pct >= 60 ? 'Good Job!' : 'Keep Studying!'}</div>
+    <div class="results-sub">${correct} correct out of ${examQuestions.length} questions</div>
+    <div class="results-review"><h3>Review</h3>${reviewHTML}</div>
+    <div class="results-btns">
+      <button class="btn-retake" onclick="retakeExam()">↺ Retake Same Exam</button>
+      <button class="btn-new-exam" onclick="newExam()">+ New Exam</button>
+    </div>`;
+  // save to history
+  examHistory.unshift({
+    date: new Date().toLocaleString(),
+    type: lastExamSetup.type,
+    count: examQuestions.length,
+    correct, pct,
+    pool: document.getElementById('exam-pool')?.value || 'all'
+  });
+  if (examHistory.length > 100) examHistory = examHistory.slice(0, 100);
+  saveHistory();
+}
+
+function retakeExam() { startExam(true); }
+function newExam() {
+  document.getElementById('exam-results-screen').classList.add('hidden');
+  document.getElementById('exam-setup-screen').classList.remove('hidden');
+}
+
+// ─── HISTORY TAB ─────────────────────────────────────────────────────
+function renderHistory() {
+  if (examHistory.length === 0) {
+    document.getElementById('h-total-exams').textContent = '0';
+    document.getElementById('h-best').textContent = '—';
+    document.getElementById('h-avg').textContent = '—';
+    document.getElementById('h-last').textContent = '—';
+    document.getElementById('history-chart').innerHTML = '<p style="color:#999;font-size:.85rem">No exam history yet.</p>';
+    document.getElementById('history-table-body').innerHTML = '<div class="empty-history">No exams taken yet. Start one in the Exam tab!</div>';
+    return;
+  }
+  const pcts = examHistory.map(e => e.pct);
+  const best = Math.max(...pcts);
+  const avg = Math.round(pcts.reduce((a,b) => a+b, 0) / pcts.length);
+  document.getElementById('h-total-exams').textContent = examHistory.length;
+  document.getElementById('h-best').textContent = best + '%';
+  document.getElementById('h-avg').textContent = avg + '%';
+  document.getElementById('h-last').textContent = pcts[0] + '%';
+  // chart (last 20)
+  const recent = examHistory.slice(0, 20).reverse();
+  document.getElementById('history-chart').innerHTML = recent.map(e => `
+    <div class="chart-bar-wrap">
+      <div class="chart-bar" style="height:${e.pct}px" title="${e.pct}%"></div>
+      <div class="chart-bar-pct">${e.pct}%</div>
+    </div>`).join('');
+  // table
+  const typeLabel = {
+    'jp-en':'JP→EN','en-jp':'EN→JP','jp-romaji':'JP→Romaji','reading-en':'Reading→EN'
+  };
+  const rows = examHistory.map(e => {
+    const cls = e.pct >= 80 ? 'score-high' : e.pct >= 60 ? 'score-mid' : 'score-low';
+    return `<tr>
+      <td>${e.date}</td>
+      <td>${typeLabel[e.type] || e.type}</td>
+      <td>${e.count} questions</td>
+      <td class="score-cell ${cls}">${e.pct}% (${e.correct}/${e.count})</td>
+    </tr>`;
+  }).join('');
+  document.getElementById('history-table-body').innerHTML = `
+    <table>
+      <thead><tr><th>Date</th><th>Type</th><th>Questions</th><th>Score</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
+
+// ─── TAB SWITCHING ───────────────────────────────────────────────────
+function showTab(tab) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.remove('hidden');
+  event.currentTarget.classList.add('active');
+  if (tab === 'study') initStudy();
+  if (tab === 'history') renderHistory();
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────
+initVocab();
+</script>
+</body>
+</html>
